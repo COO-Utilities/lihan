@@ -206,15 +206,27 @@ class Tc4382(HardwareSensorBase):
         self.report_debug(f"stop: read response: {response}")
         return len(response) > 0
 
+    def _current_configuration(self) -> int | None:
+        """Return the cached configuration, reading it from the device if needed."""
+        if self.configuration is None:
+            self.get_device_configuration()
+        if self.configuration is None:
+            self.report_error("Unable to read device configuration")
+        return self.configuration
+
     def set_power_mode(self) -> bool:
-        """Set power mode"""
-        new_config = 0 & self.configuration
-        return self.set_configuration(new_config)
+        """Set power mode (clear the Temp PID enable bit, preserving other bits)"""
+        config = self._current_configuration()
+        if config is None:
+            return False
+        return self.set_configuration(config & ~1)
 
     def set_temperature_mode(self) -> bool:
-        """Set temperature mode"""
-        new_config = 1 & self.configuration
-        return self.set_configuration(new_config)
+        """Set temperature mode (set the Temp PID enable bit, preserving other bits)"""
+        config = self._current_configuration()
+        if config is None:
+            return False
+        return self.set_configuration(config | 1)
 
     def set_configuration(self, new_config: int) -> bool:
         """Set configuration"""
@@ -242,7 +254,7 @@ class Tc4382(HardwareSensorBase):
         """Get coldhead temperature in Kelvin"""
         temp_raw = self.read_register(9)
         self.report_debug(f"get_coldhead_temp raw value: {temp_raw}")
-        if temp_raw:
+        if temp_raw is not None:
             return temp_raw / 10.0
         return None
 
@@ -250,7 +262,7 @@ class Tc4382(HardwareSensorBase):
         """Get temperature setpoint in Kelvin"""
         setpoint_raw = self.read_holding_register(2)
         self.report_debug(f"get_setpoint raw value: {setpoint_raw}")
-        if setpoint_raw:
+        if setpoint_raw is not None:
             return setpoint_raw / 10.0
         return None
 
@@ -258,7 +270,7 @@ class Tc4382(HardwareSensorBase):
         """Get voltage setpoint"""
         voltage_raw = self.read_holding_register(3)
         self.report_debug(f"get_set_voltage raw value: {voltage_raw}")
-        if voltage_raw:
+        if voltage_raw is not None:
             return voltage_raw / 10.0
         return None
 
