@@ -1,10 +1,11 @@
 [build-system] 
-requires = ["setuptools>=42"]
+requires = ["setuptools>=64", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "lihan"
-version = "0.1.0"
+# Version is taken from the latest git tag (e.g. v1.0.0) by setuptools-scm.
+dynamic = ["version"]
 dependencies = [
     "pyserial>=3.4",
     "hardware_device_base@git+https://github.com/COO-Utilities/hardware_device_base@v1.0.2"
@@ -44,3 +45,6 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools_scm]
+# Empty section enables setuptools-scm; the version comes from git tags.
