@@ -1,5 +1,7 @@
 # tc4382.py
 
+[![TeamCity](https://img.shields.io/github/checks-status/COO-Utilities/lihan/main?label=TeamCity)](http://plum.caltech.edu:8112/buildConfiguration/CooUtilities_lihan) [![version](https://img.shields.io/github/v/tag/COO-Utilities/lihan?sort=semver&label=version)](https://github.com/COO-Utilities/lihan/tags) ![python](https://img.shields.io/badge/python-%E2%89%A53.10-blue) <!-- teamcity-status -->
+
 Low-level Python modules to send commands to Lihan TC4382 controllers.
 
 ## Currently Supported Models
