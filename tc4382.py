@@ -74,25 +74,39 @@ def calculate_crc16(data):
 class Tc4382(HardwareSensorBase):
     """A driver class for the Lihan TC4382 Cryocooler (Modbus RTU over pyserial)."""
     def __init__(self, log: bool = True, logfile: str = __name__.rsplit(".", 1)[-1],
-                 read_timeout: float = 1.0):
+                 read_timeout: float = 1.0, lock_wait: float = 10.0):
         """Instantiate a Tc4382 driver object."""
 
         super().__init__(log, logfile)
         self.read_timeout: float = read_timeout
+        self.lock_wait: float = lock_wait
         self.ser = None
         self.port:str | None = None
         self.baudrate:int | None = None
         self.configuration: int | None = None
 
     def connect(self, port: str, baud: int = 4800):  # pylint: disable=W0221
-        """Connect to a Tc4382 Cryocooler device."""
+        """Connect to a Tc4382 Cryocooler device.
+
+        The port is opened exclusively. While another process holds it, the
+        open is retried for up to lock_wait seconds, then the error is raised.
+        """
         self.report_info(f"Connecting to Lihan on {port}...")
         found_port = find_port()
         if port != found_port:
             self.report_warning(f"Lihan port changed from {port} to {found_port}")
         self.port = found_port
         self.baudrate = baud
-        self.ser = serial.Serial(port=self.port, baudrate=baud, timeout=self.read_timeout, exclusive=True)
+        deadline = time.monotonic() + self.lock_wait
+        while True:
+            try:
+                self.ser = serial.Serial(port=self.port, baudrate=baud, timeout=self.read_timeout,
+                                         exclusive=True)
+                break
+            except serial.SerialException:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.2)
         time.sleep(1)
         # clear input buffer
         self.ser.reset_input_buffer()
